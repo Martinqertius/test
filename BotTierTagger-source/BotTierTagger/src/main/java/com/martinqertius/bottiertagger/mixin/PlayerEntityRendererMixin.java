@@ -69,7 +69,7 @@ public abstract class PlayerEntityRendererMixin {
             case "Cpvp" -> "💎";
             case "Axe" -> "🪓";
             case "Sword" -> "⚔";
-            case "UHC" -> "♥";
+            case "UHC" -> "🍎";
             case "Npot", "Pot" -> "🧪";
             case "SMP" -> "⛏";
             case "Mace" -> "🔨";
