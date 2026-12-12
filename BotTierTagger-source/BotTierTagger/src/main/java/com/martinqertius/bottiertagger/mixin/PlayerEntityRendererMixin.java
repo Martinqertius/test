@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public abstract class PlayerEntityRendererMixin {
     private static final Pattern OLD_TAG = Pattern.compile("^(?:(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*|\\[(?:HT|LT)[1-5]\\]\\s+)");
 
-    @Inject(method = "renderLabelIfPresent", at = @At("TAIL"))
+    @Inject(method = "renderLabelIfPresent", at = @At("HEAD"))
     private void botTierTagger$addTierToNameTag(
         PlayerEntityRenderState state,
         MatrixStack matrices,
