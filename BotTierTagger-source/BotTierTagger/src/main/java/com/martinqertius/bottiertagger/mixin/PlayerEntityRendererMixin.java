@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerEntityRendererMixin {
-    private static final Pattern OLD_TAG = Pattern.compile("^\\[(?:HT|LT)[1-5]\\]\\s+");
+    private static final Pattern OLD_TAG = Pattern.compile("^(?:\\[(?:HT|LT)[1-5]\\]\\s+|(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*)");
 
     @Inject(method = "renderLabelIfPresent", at = @At("HEAD"))
     private void botTierTagger$addTierToNameTag(
@@ -46,11 +46,13 @@ public abstract class PlayerEntityRendererMixin {
         if (state.playerName == null) return;
 
         String username = state.playerName.getString();
-        String tier = TierDataManager.getTier(username, BotTierTaggerClient.getSelectedMode());
-        if (tier == null) return;
+        TierDataManager.BestTier best = TierDataManager.getBestTier(username);
+        if (best == null) return;
 
-        MutableText tierPrefix = Text.literal("[" + tier + "] ")
-            .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(colorFor(tier))).withBold(true));
+        String tier = best.tier();
+        MutableText tierPrefix = Text.literal(tier)
+            .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(colorFor(tier))).withBold(true))
+            .append(Text.literal(" " + iconFor(best.mode()) + " | "));
         state.displayName = tierPrefix.append(originalName);
     }
 
@@ -58,6 +60,19 @@ public abstract class PlayerEntityRendererMixin {
         String currentText = name.getString();
         Matcher matcher = OLD_TAG.matcher(currentText);
         return matcher.find() ? Text.literal(currentText.substring(matcher.end())) : name.copy();
+    }
+
+    private static String iconFor(String mode) {
+        return switch (mode) {
+            case "Cpvp" -> "💎";
+            case "Axe" -> "🪓";
+            case "Sword" -> "⚔️";
+            case "UHC" -> "❤️";
+            case "Npot", "Pot" -> "🧪";
+            case "SMP" -> "⛏️";
+            case "Mace" -> "🔨";
+            default -> "•";
+        };
     }
 
     private static int colorFor(String tier) {
