@@ -17,19 +17,14 @@ The mod downloads the public JSON file from:
 
 `https://martinqertius.github.io/Bot-tiers/data.json`
 
-It reads the `P` player array, matches Minecraft usernames without case sensitivity, and reads the selected gamemode from each player's `t` object. The list is refreshed every five minutes.
+It reads the `P` player array, matches Minecraft usernames without case sensitivity, and automatically displays each player's strongest rated game-mode tier (HT1 is strongest; LT5 is weakest), together with an icon for that mode. The calculated Overall average is not used for this display. The list is refreshed every five minutes.
 
 ## In-game commands
 
-- `/bottier mode Overall` — select the displayed gamemode.
-- `/bottier mode SMP` — example for SMP.
-- `/bottier mode Cpvp` — example for Crystal PvP.
 - `/bottier reload` — download the latest list now.
 - `/bottier hide` — hide tier tags.
 - `/bottier show` — show tier tags.
-- `/bottier status` — show selected mode, player count, and last download status.
-
-Available modes: `Overall`, `Cpvp`, `Axe`, `Sword`, `UHC`, `Npot`, `Pot`, `SMP`, `Mace`.
+- `/bottier status` — show whether best-tier tags are enabled, player count, and last download status.
 
 Settings are saved in `.minecraft/config/bot-tier-tagger.properties`.
 
