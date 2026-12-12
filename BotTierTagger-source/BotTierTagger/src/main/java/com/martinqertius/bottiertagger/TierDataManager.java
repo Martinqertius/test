@@ -25,9 +25,8 @@ public final class TierDataManager {
     public static final String DATA_URL = "https://martinqertius.github.io/Bot-tiers/data.json";
     public static final String[] MODES = {"Overall", "Cpvp", "Axe", "Sword", "UHC", "Npot", "Pot", "SMP", "Mace"};
 
-    private static final Set<String> VALID_TIERS = Set.of(
-        "HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5"
-    );
+    private static final String[] TIER_ORDER = {"HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5"};
+    private static final Set<String> VALID_TIERS = Set.of(TIER_ORDER);
     private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .followRedirects(HttpClient.Redirect.NORMAL)
@@ -151,10 +150,34 @@ public final class TierDataManager {
                 }
             }
             if (!modeTiers.isEmpty()) {
+                modeTiers.put("Overall", calculateOverallTier(modeTiers));
                 parsed.put(name.toLowerCase(Locale.ROOT), new PlayerTiers(name, Map.copyOf(modeTiers)));
             }
         }
         return parsed;
+    }
+
+    // The website calculates Overall from the eight game modes; it is not stored in data.json.
+    private static String calculateOverallTier(Map<String, String> modeTiers) {
+        int points = 0;
+        int ratedModes = 0;
+        for (String mode : MODES) {
+            if ("Overall".equals(mode)) continue;
+            String tier = modeTiers.get(mode);
+            if (tier == null) continue;
+            for (int i = 0; i < TIER_ORDER.length; i++) {
+                if (TIER_ORDER[i].equals(tier)) {
+                    points += i;
+                    ratedModes++;
+                    break;
+                }
+            }
+        }
+        int totalModes = MODES.length - 1;
+        points += (totalModes - ratedModes) * TIER_ORDER.length;
+        int index = (int) Math.ceil((double) points / totalModes - 0.5);
+        index = Math.max(0, Math.min(index, TIER_ORDER.length - 1));
+        return TIER_ORDER[index];
     }
 
     private record PlayerTiers(String displayName, Map<String, String> tiers) {
