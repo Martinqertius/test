@@ -3,11 +3,9 @@ package com.martinqertius.bottiertagger.mixin;
 import com.martinqertius.bottiertagger.BotTierTaggerClient;
 import com.martinqertius.bottiertagger.TierDataManager;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.PlayerLikeEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -24,18 +22,18 @@ import java.util.regex.Pattern;
 public abstract class PlayerEntityRendererMixin {
     private static final Pattern OLD_TAG = Pattern.compile("^(?:\\[(?:HT|LT)[1-5]\\]\\s+|(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*)");
 
-    @Inject(method = "renderLabelIfPresent", at = @At("HEAD"))
+    // Add the tier after vanilla has finished preparing the player's render state.
+    // This is more reliable than changing the name at the start of the label-render method,
+    // where other nametag mods may also modify the same state.
+    @Inject(method = "updateRenderState", at = @At("TAIL"))
     private void botTierTagger$addTierToNameTag(
+        PlayerLikeEntity player,
         PlayerEntityRenderState state,
-        MatrixStack matrices,
-        OrderedRenderCommandQueue queue,
-        CameraRenderState cameraRenderState,
+        float tickProgress,
         CallbackInfo callbackInfo
     ) {
         if (state.displayName == null) return;
 
-        // Render states can be reused between frames. Remove a tag from the previous
-        // frame first so changing modes or hiding tags never leaves an old tier behind.
         Text originalName = withoutExistingTierTag(state.displayName);
         state.displayName = originalName;
 
@@ -76,7 +74,6 @@ public abstract class PlayerEntityRendererMixin {
     }
 
     private static int colorFor(String tier) {
-        // Match the exact badge background colors used by Bot Tiers (index.html).
         return switch (tier) {
             case "HT1" -> 0xE7A904;
             case "LT1" -> 0xBF972C;
