@@ -59,6 +59,18 @@ public final class TierDataManager {
         EXECUTOR.execute(TierDataManager::download);
     }
 
+    public static Map<String, String> getPlayerTiers(String playerName) {
+        if (playerName == null) return null;
+        PlayerTiers entry = players.get(playerName.toLowerCase(Locale.ROOT));
+        return entry == null ? null : entry.tiers();
+    }
+
+    public static String getDisplayName(String playerName) {
+        if (playerName == null) return null;
+        PlayerTiers entry = players.get(playerName.toLowerCase(Locale.ROOT));
+        return entry == null ? null : entry.displayName();
+    }
+
     public static BestTier getBestTier(String playerName) {
         if (playerName == null) return null;
         PlayerTiers entry = players.get(playerName.toLowerCase(Locale.ROOT));
