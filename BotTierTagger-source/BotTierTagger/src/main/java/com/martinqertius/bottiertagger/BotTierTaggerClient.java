@@ -3,6 +3,7 @@ package com.martinqertius.bottiertagger;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -16,6 +17,12 @@ public final class BotTierTaggerClient implements ClientModInitializer {
     public void onInitializeClient() {
         BotTierTaggerConfig.load();
         TierDataManager.start();
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            TierDataManager.refreshNow();
+            if (client.player != null) {
+                client.player.sendMessage(Text.literal("[Bot Tiers] Joined server: checking online players and syncing their best tiers..."), false);
+            }
+        });
         registerCommands();
     }
 
