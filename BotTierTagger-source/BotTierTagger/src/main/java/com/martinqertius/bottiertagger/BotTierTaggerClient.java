@@ -74,10 +74,43 @@ public final class BotTierTaggerClient implements ClientModInitializer {
         sendMessage("Tiers for " + shownName + ":");
         for (String mode : TierDataManager.MODES) {
             String tier = tiers.get(mode);
-            sendMessage(mode + ": " + (tier == null ? "Unranked" : tier));
+            if (tier == null || tier.isBlank()) {
+                sendMessage(mode + ": Unranked");
+            } else {
+                sendMessage(Text.literal("[Bot Tiers] " + mode + ": ").append(tierText(tier)));
+            }
         }
         TierDataManager.BestTier best = TierDataManager.getBestTier(playerName);
-        sendMessage("Best tier: " + (best == null ? "Unranked" : best.tier() + " " + iconFor(best.mode())));
+        if (best == null) {
+            sendMessage("Best tier: Unranked");
+        } else {
+            sendMessage(Text.literal("[Bot Tiers] Best tier: ")
+                .append(tierText(best.tier()))
+                .append(Text.literal(" " + iconFor(best.mode()))));
+        }
+    }
+
+    private static Text tierText(String tier) {
+        return Text.literal(tier)
+            .setStyle(net.minecraft.text.Style.EMPTY
+                .withColor(net.minecraft.text.TextColor.fromRgb(colorFor(tier)))
+                .withBold(true));
+    }
+
+    private static int colorFor(String tier) {
+        return switch (tier) {
+            case "HT1" -> 0xE7A904;
+            case "LT1" -> 0xBF972C;
+            case "HT2" -> 0x8B96AB;
+            case "LT2" -> 0x9198A5;
+            case "HT3" -> 0xC67421;
+            case "LT3" -> 0xA9743E;
+            case "HT4" -> 0x37976B;
+            case "LT4" -> 0x488669;
+            case "HT5" -> 0x5178C1;
+            case "LT5" -> 0x647EAE;
+            default -> 0xFFFFFF;
+        };
     }
 
     private static String iconFor(String mode) {
@@ -94,9 +127,13 @@ public final class BotTierTaggerClient implements ClientModInitializer {
     }
 
     private static void sendMessage(String message) {
+        sendMessage(Text.literal("[Bot Tiers] " + message));
+    }
+
+    private static void sendMessage(Text message) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player != null) {
-            client.player.sendMessage(Text.literal("[Bot Tiers] " + message), false);
+            client.player.sendMessage(message, false);
         }
     }
 }
