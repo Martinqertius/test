@@ -75,8 +75,19 @@ public final class TierDataManager {
         if (playerName == null) return null;
         PlayerTiers entry = players.get(playerName.toLowerCase(Locale.ROOT));
         if (entry == null) return null;
-        String overall = entry.tiers().get("Overall");
-        return overall == null ? null : new BestTier(overall, "Overall");
+        BestTier best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (String mode : MODES) {
+            if ("Overall".equals(mode)) continue;
+            String tier = entry.tiers().get(mode);
+            if (tier == null) continue;
+            int rank = java.util.Arrays.asList(TIER_ORDER).indexOf(tier);
+            if (rank >= 0 && rank < bestRank) {
+                bestRank = rank;
+                best = new BestTier(tier, mode);
+            }
+        }
+        return best;
     }
 
     public record BestTier(String tier, String mode) {
