@@ -3,8 +3,10 @@ package com.martinqertius.bottiertagger;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
+import java.util.Map;
 
 
 public final class BotTierTaggerClient implements ClientModInitializer {
@@ -24,6 +26,12 @@ public final class BotTierTaggerClient implements ClientModInitializer {
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommandManager.literal("bottier")
+                .then(ClientCommandManager.literal("search")
+                    .then(ClientCommandManager.argument("player", StringArgumentType.word()).executes(context -> {
+                        String playerName = StringArgumentType.getString(context, "player");
+                        showPlayerTiers(playerName);
+                        return 1;
+                    })))
                 .then(ClientCommandManager.literal("reload").executes(context -> {
                     TierDataManager.refreshNow();
                     sendMessage("Refreshing tiers from your Bot Tiers website...");
@@ -52,6 +60,25 @@ public final class BotTierTaggerClient implements ClientModInitializer {
                     }
                     return 1;
                 }))));
+    }
+
+    private static void showPlayerTiers(String playerName) {
+        Map<String, String> tiers = TierDataManager.getPlayerTiers(playerName);
+        if (tiers == null) {
+            sendMessage("Player '" + playerName + "' was not found. Try /bottier reload if the website data is outdated.");
+            return;
+        }
+
+        String displayName = TierDataManager.getDisplayName(playerName);
+        sendMessage("Tiers for " + (displayName == null ? playerName : displayName) + ":");
+        for (String mode : TierDataManager.MODES) {
+            String tier = tiers.get(mode);
+            sendMessage(mode + ": " + (tier == null ? "Unranked" : tier));
+        }
+        TierDataManager.BestTier best = TierDataManager.getBestTier(playerName);
+        if (best != null) {
+            sendMessage("Best tier: " + best.tier() + " (" + best.mode() + ")");
+        }
     }
 
     private static void sendMessage(String message) {
