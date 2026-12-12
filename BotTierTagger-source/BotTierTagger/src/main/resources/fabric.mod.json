@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "bottiertagger",
+  "version": "${version}",
+  "name": "Bot Tier Tagger",
+  "description": "Displays player tiers from Martinqertius's Bot Tiers list above player name tags.",
+  "authors": ["Martinqertius"],
+  "contact": {
+    "homepage": "https://martinqertius.github.io/Bot-tiers/",
+    "sources": "https://github.com/Martinqertius/Bot-tiers"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.martinqertius.bottiertagger.BotTierTaggerClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "bottiertagger.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
