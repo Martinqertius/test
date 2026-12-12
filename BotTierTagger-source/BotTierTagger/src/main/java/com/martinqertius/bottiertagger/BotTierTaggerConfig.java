@@ -12,7 +12,6 @@ import java.util.Properties;
 public final class BotTierTaggerConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("bot-tier-tagger.properties");
 
-    public static volatile String mode = "Overall";
     public static volatile boolean enabled = true;
 
     private BotTierTaggerConfig() {
@@ -27,19 +26,14 @@ public final class BotTierTaggerConfig {
         Properties properties = new Properties();
         try (Reader reader = Files.newBufferedReader(FILE)) {
             properties.load(reader);
-            String loadedMode = properties.getProperty("mode", "Overall");
-            String canonical = TierDataManager.canonicalMode(loadedMode);
-            mode = canonical == null ? "Overall" : canonical;
             enabled = Boolean.parseBoolean(properties.getProperty("enabled", "true"));
         } catch (IOException exception) {
-            mode = "Overall";
             enabled = true;
         }
     }
 
     public static synchronized void save() {
         Properties properties = new Properties();
-        properties.setProperty("mode", mode);
         properties.setProperty("enabled", Boolean.toString(enabled));
         try {
             Files.createDirectories(FILE.getParent());
