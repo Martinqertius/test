@@ -70,9 +70,27 @@ public final class BotTierTaggerClient implements ClientModInitializer {
         }
 
         String displayName = TierDataManager.getDisplayName(playerName);
-        String overall = tiers.get("Overall");
-        sendMessage("Overall tier for " + (displayName == null ? playerName : displayName)
-            + ": " + (overall == null ? "Unranked" : overall));
+        String shownName = displayName == null ? playerName : displayName;
+        sendMessage("Tiers for " + shownName + ":");
+        for (String mode : TierDataManager.MODES) {
+            String tier = tiers.get(mode);
+            sendMessage(mode + ": " + (tier == null ? "Unranked" : tier));
+        }
+        TierDataManager.BestTier best = TierDataManager.getBestTier(playerName);
+        sendMessage("Best tier: " + (best == null ? "Unranked" : best.tier() + " " + iconFor(best.mode())));
+    }
+
+    private static String iconFor(String mode) {
+        return switch (mode) {
+            case "Cpvp" -> "💎";
+            case "Axe" -> "🪓";
+            case "Sword" -> "⚔";
+            case "UHC" -> "♥";
+            case "Npot", "Pot" -> "🧪";
+            case "SMP" -> "⛏";
+            case "Mace" -> "🔨";
+            default -> "•";
+        };
     }
 
     private static void sendMessage(String message) {
