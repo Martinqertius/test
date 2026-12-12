@@ -12,6 +12,8 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,7 +26,6 @@ import java.util.regex.Pattern;
 public abstract class PlayerEntityRendererMixin {
     private static final Pattern OLD_TAG = Pattern.compile("^(?:(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*|\\[(?:HT|LT)[1-5]\\]\\s+)");
 
-    // Modify the exact text immediately before Minecraft draws the player nameplate.
     @Inject(method = "renderLabelIfPresent", at = @At("TAIL"))
     private void botTierTagger$addTierToNameTag(
         PlayerEntityRenderState state,
@@ -42,12 +43,10 @@ public abstract class PlayerEntityRendererMixin {
 
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || state.id == client.player.getId()) return;
-
-        // Resolve the real account name from the client world, not the rendered label.
-        // Other mods may decorate or replace the visible name text.
         if (client.world == null) return;
-        net.minecraft.entity.player.PlayerEntity player = client.world.getPlayerById(state.id);
-        if (player == null) return;
+
+        Entity entity = client.world.getEntityById(state.id);
+        if (!(entity instanceof PlayerEntity player)) return;
         String username = player.getGameProfile().name();
         TierDataManager.BestTier best = TierDataManager.getBestTier(username);
         if (best == null) return;
