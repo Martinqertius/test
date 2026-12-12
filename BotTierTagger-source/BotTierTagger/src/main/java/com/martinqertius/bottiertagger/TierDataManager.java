@@ -59,10 +59,35 @@ public final class TierDataManager {
         EXECUTOR.execute(TierDataManager::download);
     }
 
-    public static String getTier(String playerName, String mode) {
-        if (playerName == null || mode == null) return null;
+    public static BestTier getBestTier(String playerName) {
+        if (playerName == null) return null;
         PlayerTiers entry = players.get(playerName.toLowerCase(Locale.ROOT));
-        return entry == null ? null : entry.tiers().get(mode);
+        if (entry == null) return null;
+
+        String bestTier = null;
+        String bestMode = null;
+        int bestRank = TIER_ORDER.length;
+
+        // Skip Overall: it is an average, not an individual game-mode tier.
+        for (int i = 1; i < MODES.length; i++) {
+            String mode = MODES[i];
+            String tier = entry.tiers().get(mode);
+            if (tier == null) continue;
+
+            for (int rank = 0; rank < TIER_ORDER.length; rank++) {
+                if (TIER_ORDER[rank].equals(tier) && rank < bestRank) {
+                    bestTier = tier;
+                    bestMode = mode;
+                    bestRank = rank;
+                    break;
+                }
+            }
+        }
+
+        return bestTier == null ? null : new BestTier(bestTier, bestMode);
+    }
+
+    public record BestTier(String tier, String mode) {
     }
 
     public static int getPlayerCount() {
