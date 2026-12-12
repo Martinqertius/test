@@ -5,7 +5,9 @@ import com.martinqertius.bottiertagger.TierDataManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.entity.PlayerLikeEntity;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -22,13 +24,13 @@ import java.util.regex.Pattern;
 public abstract class PlayerEntityRendererMixin {
     private static final Pattern OLD_TAG = Pattern.compile("^(?:(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*|\\[(?:HT|LT)[1-5]\\]\\s+)");
 
-    // Player nameplates in 1.21.11 use PlayerEntityRenderState.playerName,
-    // not EntityRenderState.displayName (which is for custom entity names).
-    @Inject(method = "updateRenderState", at = @At("TAIL"))
+    // Modify the exact text immediately before Minecraft draws the player nameplate.
+    @Inject(method = "renderLabelIfPresent", at = @At("HEAD"))
     private void botTierTagger$addTierToNameTag(
-        PlayerLikeEntity player,
         PlayerEntityRenderState state,
-        float tickProgress,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        CameraRenderState cameraState,
         CallbackInfo callbackInfo
     ) {
         if (state.playerName == null) return;
@@ -46,10 +48,10 @@ public abstract class PlayerEntityRendererMixin {
         if (best == null) return;
 
         String tier = best.tier();
-        MutableText tierPrefix = Text.literal(tier)
+        MutableText prefix = Text.literal(tier)
             .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(colorFor(tier))).withBold(true))
             .append(Text.literal(" " + iconFor(best.mode()) + " | "));
-        state.playerName = tierPrefix.append(originalName);
+        state.playerName = prefix.append(originalName);
     }
 
     private static Text withoutExistingTierTag(Text name) {
@@ -62,10 +64,10 @@ public abstract class PlayerEntityRendererMixin {
         return switch (mode) {
             case "Cpvp" -> "💎";
             case "Axe" -> "🪓";
-            case "Sword" -> "⚔️";
-            case "UHC" -> "❤️";
+            case "Sword" -> "⚔";
+            case "UHC" -> "♥";
             case "Npot", "Pot" -> "🧪";
-            case "SMP" -> "⛏️";
+            case "SMP" -> "⛏";
             case "Mace" -> "🔨";
             default -> "•";
         };
