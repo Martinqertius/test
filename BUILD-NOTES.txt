@@ -1,3 +1,0 @@
-This source project was generated for Minecraft 1.21.11 / Fabric.
-The current runtime environment does not have Gradle installed and cannot reach external Maven repositories, so a compiled .jar could not be produced or runtime-tested here.
-Use the README build steps or the included GitHub Actions workflow to compile it.
