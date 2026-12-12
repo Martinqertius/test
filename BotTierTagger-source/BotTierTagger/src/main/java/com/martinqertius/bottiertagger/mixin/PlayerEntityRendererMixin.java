@@ -20,11 +20,10 @@ import java.util.regex.Pattern;
 
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerEntityRendererMixin {
-    private static final Pattern OLD_TAG = Pattern.compile("^(?:\\[(?:HT|LT)[1-5]\\]\\s+|(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*)");
+    private static final Pattern OLD_TAG = Pattern.compile("^(?:(?:HT|LT)[1-5]\\s+.+?\\s+\\|\\s*|\\[(?:HT|LT)[1-5]\\]\\s+)");
 
-    // Add the tier after vanilla has finished preparing the player's render state.
-    // This is more reliable than changing the name at the start of the label-render method,
-    // where other nametag mods may also modify the same state.
+    // Player nameplates in 1.21.11 use PlayerEntityRenderState.playerName,
+    // not EntityRenderState.displayName (which is for custom entity names).
     @Inject(method = "updateRenderState", at = @At("TAIL"))
     private void botTierTagger$addTierToNameTag(
         PlayerLikeEntity player,
@@ -32,18 +31,17 @@ public abstract class PlayerEntityRendererMixin {
         float tickProgress,
         CallbackInfo callbackInfo
     ) {
-        if (state.displayName == null) return;
+        if (state.playerName == null) return;
 
-        Text originalName = withoutExistingTierTag(state.displayName);
-        state.displayName = originalName;
+        Text originalName = withoutExistingTierTag(state.playerName);
+        state.playerName = originalName;
 
         if (!BotTierTaggerClient.isEnabled()) return;
 
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || state.id == client.player.getId()) return;
-        if (state.playerName == null) return;
 
-        String username = state.playerName.getString();
+        String username = originalName.getString().trim();
         TierDataManager.BestTier best = TierDataManager.getBestTier(username);
         if (best == null) return;
 
@@ -51,7 +49,7 @@ public abstract class PlayerEntityRendererMixin {
         MutableText tierPrefix = Text.literal(tier)
             .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(colorFor(tier))).withBold(true))
             .append(Text.literal(" " + iconFor(best.mode()) + " | "));
-        state.displayName = tierPrefix.append(originalName);
+        state.playerName = tierPrefix.append(originalName);
     }
 
     private static Text withoutExistingTierTag(Text name) {
