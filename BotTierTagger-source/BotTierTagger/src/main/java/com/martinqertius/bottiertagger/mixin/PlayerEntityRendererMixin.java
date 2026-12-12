@@ -61,10 +61,19 @@ public abstract class PlayerEntityRendererMixin {
     }
 
     private static int colorFor(String tier) {
-        if (tier.endsWith("1")) return 0xD4A017;
-        if (tier.endsWith("2")) return 0x8E97A8;
-        if (tier.endsWith("3")) return 0xB8742F;
-        if (tier.endsWith("4")) return 0x3F8F6A;
-        return 0x5A7BB8;
+        // Match the exact badge background colors used by Bot Tiers (index.html).
+        return switch (tier) {
+            case "HT1" -> 0xE7A904;
+            case "LT1" -> 0xBF972C;
+            case "HT2" -> 0x8B96AB;
+            case "LT2" -> 0x9198A5;
+            case "HT3" -> 0xC67421;
+            case "LT3" -> 0xA9743E;
+            case "HT4" -> 0x37976B;
+            case "LT4" -> 0x488669;
+            case "HT5" -> 0x5178C1;
+            case "LT5" -> 0x647EAE;
+            default -> 0xFFFFFF;
+        };
     }
 }
